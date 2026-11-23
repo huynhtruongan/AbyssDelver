@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 685e8ab000e1422f8771f665ed3d901b, type: 3}
   m_Name: SlimeStats
   m_EditorClassIdentifier: Assembly-CSharp::_Project.Scripts.Gameplay.Enemies.EnemyBaseStatsSO
-  maxHp: 50
-  attack: 50
+  maxHp: 70
+  attack: 10
   armor: 0
   magicResistance: 0
   moveSpeed: 2
   attackCooldown: 1
-  experienceRaward: 0
+  experienceReward: 0

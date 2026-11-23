@@ -7,9 +7,19 @@ public class PlayerAttack : MonoBehaviour
     [SerializeField] private Transform attackPoint;
     [SerializeField] private Vector2 attackSize = new Vector2(1f, 1f);
     [SerializeField] private LayerMask enemyLayer;
-
+    [SerializeField] private float attackDistance = 1.46f;
+    private Camera _mainCamera;
+    
     private void Awake()
     {
+        _mainCamera = Camera.main;
+        if (_mainCamera == null)
+        {
+            Debug.LogError("PlayerAttack needs a Camera tagged MainCamera.", this);
+            enabled = false;
+            return;
+        }
+        
         stats = GetComponent<CharacterStats>();
         if (stats == null)
         {
@@ -44,12 +54,28 @@ public class PlayerAttack : MonoBehaviour
 
     private void Update()
     {
+        AimAtMouse();
         if (Input.GetButtonDown("Fire1"))
         {
             Attack();
         }
     }
 
+    private void AimAtMouse()
+    {
+        Vector3 mousePosition = Input.mousePosition;
+        mousePosition.z = Mathf.Abs(_mainCamera.transform.position.z - transform.position.z);
+        Vector3 mouseWorldPosition = _mainCamera.ScreenToWorldPoint(mousePosition);
+        Vector2 aimDirection = mouseWorldPosition - transform.position;
+
+        if (aimDirection.sqrMagnitude < 0.0001f)
+        {
+            return;
+        }
+        float angle = Mathf.Atan2(aimDirection.y, aimDirection.x) * Mathf.Rad2Deg;
+        attackPoint.position = transform.position + (Vector3)(aimDirection.normalized*attackDistance);
+        attackPoint.rotation = Quaternion.Euler(0f, 0f, angle);
+    }
     private void Attack()
     {
         Collider2D[] hits = Physics2D.OverlapBoxAll(
