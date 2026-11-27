@@ -1,4 +1,5 @@
 using UnityEngine;
+using System;
 
 namespace _Project.Scripts.Gameplay.Wave
 {
@@ -8,6 +9,7 @@ namespace _Project.Scripts.Gameplay.Wave
         [SerializeField] private Transform[] spawnPoints;
         [SerializeField] private int[] enemiesPerWave = { 3, 4, 1 };
 
+        public event Action FloorClear;
         private GameObject[] _spawnedEnemies;
         private int _currentWaveIndex;
 
@@ -33,6 +35,7 @@ namespace _Project.Scripts.Gameplay.Wave
             if (_currentWaveIndex >= enemiesPerWave.Length)
             {
                 Debug.Log("Floor Clear!");
+                FloorClear?.Invoke();
                 enabled = false;
                 return;
             }

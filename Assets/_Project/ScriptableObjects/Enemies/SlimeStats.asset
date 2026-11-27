@@ -20,4 +20,5 @@ MonoBehaviour:
   magicResistance: 0
   moveSpeed: 2
   attackCooldown: 1
-  experienceReward: 25
+  experienceReward: 19000
+  damageType: 0

@@ -6,8 +6,7 @@ using _Project.Scripts.Gameplay.Weapons;
 public class PlayerAttack : MonoBehaviour
 {
     private CharacterStats stats;
-    [SerializeField] private WeaponDataSO _weapon;
-    private WeaponInstance _weaponInstance;
+    private PlayerEquipment _equipment;
     private float _nextAttackTime;
     [SerializeField] private Transform attackPoint;
     [SerializeField] private Vector2 attackSize = new Vector2(1f, 1f);
@@ -53,21 +52,17 @@ public class PlayerAttack : MonoBehaviour
         {
             Debug.LogError("Assign the Enemy layer to PlayerAttack's enemy layer mask.", this);
             enabled = false;
+            return;
         }
-        if (_weapon == null)
+        _equipment = GetComponent<PlayerEquipment>();
+        if (_equipment == null)
         {
-            Debug.LogError("Assign a WeaponDataSO to PlayerAttack.", this);
+            Debug.LogError("PlayerAttack cần PlayerEquipment trên cùng GameObject.", this);
             enabled = false;
             return;
         }
 
-        _weaponInstance = WeaponInstance.Create(_weapon, stats.Lucky);
-        Debug.Log(
-            $"Nhận {_weaponInstance.Data.WeaponName}: " +
-            $"Crit Rate +{_weaponInstance.CriticalRateBonus}, " +
-            $"Crit Damage +{_weaponInstance.CriticalDamageBonus}",
-            this
-        );
+        
     }
 
     private void Update()
@@ -98,7 +93,13 @@ public class PlayerAttack : MonoBehaviour
 
     private void Attack()
     {
-        WeaponDataSO weaponData = _weaponInstance.Data;
+        WeaponInstance weaponInstance = _equipment.CurrentWeapon;
+        if (weaponInstance == null)
+        {
+            Debug.LogError("Player chưa có vũ khí được trang bị.", this);
+            return;
+        }
+        WeaponDataSO weaponData = weaponInstance.Data;
         float attacksPerSecond = weaponData.AttackSpeed * stats.AttackSpeed;
         if (attacksPerSecond <= 0f || Time.time < _nextAttackTime) return;
         
@@ -122,11 +123,11 @@ public class PlayerAttack : MonoBehaviour
             }
 
             float damage = stats.Attack + weaponData.AttackBonus;
-            float criticalRate = Mathf.Clamp(stats.CriticalRate+_weaponInstance.CriticalRateBonus, 0f, 100f);
+            float criticalRate = Mathf.Clamp(stats.CriticalRate+weaponInstance.CriticalRateBonus, 0f, 100f);
             bool isCritical = Random.Range(0f, 100f) < criticalRate;
             if (isCritical)
             {
-                float criticalDamage = Mathf.Max(0f,stats.CriticalDamage+_weaponInstance.CriticalDamageBonus);
+                float criticalDamage = Mathf.Max(0f,stats.CriticalDamage+weaponInstance.CriticalDamageBonus);
                 damage *= 1 + criticalDamage/100f;
                 
             }
