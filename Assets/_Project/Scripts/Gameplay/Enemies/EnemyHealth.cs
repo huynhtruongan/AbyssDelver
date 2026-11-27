@@ -1,6 +1,7 @@
 using System;
 using _Project.Scripts.Gameplay.Enemies;
 using _Project.Scripts.Gameplay.Character;
+
 using UnityEngine;
 
 public class EnemyHealth : MonoBehaviour
@@ -16,6 +17,7 @@ public class EnemyHealth : MonoBehaviour
 
     private void Awake()
     {
+        
         stats = GetComponent<EnemyStats>();
         if (stats == null)
         {
@@ -35,7 +37,7 @@ public class EnemyHealth : MonoBehaviour
         _lastDamageTime = Time.time;
     }
 
-    public void TakeDamage(float damage)
+    public void TakeDamage(float damage, DamageType damageType)
     {
         if (damage <= 0f)
         {
@@ -48,7 +50,10 @@ public class EnemyHealth : MonoBehaviour
             return;
         }
 
-        currentHp = Mathf.Max(0f, currentHp - damage);
+        float defense = damageType == DamageType.Physical ? stats.Armor : stats.MagicResistance;
+        float finalDamage = damage * 100f / (100f + Mathf.Max(0f, defense));
+        currentHp = Mathf.Max(0f, currentHp - finalDamage);
+        Debug.Log($"{name} nhận {finalDamage:0.##} {damageType} damage. HP: {currentHp}/{MaxHp}", this);
         _lastDamageTime = Time.time;
         Debug.Log($"{name} HP: {currentHp}/{MaxHp}", this);
 

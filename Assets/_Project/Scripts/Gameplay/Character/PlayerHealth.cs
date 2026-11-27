@@ -19,7 +19,8 @@ namespace _Project.Scripts.Gameplay.Character
         public float MaxHp => stats.MaxHp;
         public float HpHealPerSecond => stats.HpHealPerSecond;
         public bool IsDead => currentHp <= 0f;
-
+        private CharacterProgression _progression;
+        private float _lastMaxHp;
         private void Awake()
         {
             stats = GetComponent<CharacterStats>();
@@ -36,6 +37,14 @@ namespace _Project.Scripts.Gameplay.Character
                 enabled = false;
                 return;
             }
+            _progression = GetComponent<CharacterProgression>();
+            if (_progression == null)
+            {
+                Debug.LogError("PlayerHealth cần CharacterProgression trên cùng GameObject.", this);
+                enabled = false;
+                return;
+            }
+            _lastMaxHp = stats.MaxHp;
         }
 
         public void TakeDamage(float damage, DamageType damageType)
@@ -53,6 +62,30 @@ namespace _Project.Scripts.Gameplay.Character
             }
         }
 
+        private void HandleProgressionChanged()
+        {
+            float newMaxHp = stats.MaxHp;
+            if (newMaxHp > _lastMaxHp)
+            {
+                currentHp = newMaxHp;
+            }
+            _lastMaxHp = newMaxHp;
+        }
+
+        private void OnEnable()
+        {
+            if(_progression!=null)
+            {
+                _progression.ProgressionChanged += HandleProgressionChanged;
+            }
+        }
+        private void OnDisable()
+        {
+            if (_progression != null)
+            {
+                _progression.ProgressionChanged -= HandleProgressionChanged;
+            }
+        }
         private void Start()
         {
             currentHp = stats.MaxHp;
@@ -71,7 +104,7 @@ namespace _Project.Scripts.Gameplay.Character
                 return;
             }
 
-            currentHp = Mathf.Min(stats.MaxHp, currentHp + stats.HpHealPerSecond * Time.deltaTime);
+            currentHp = Mathf.Min(stats.MaxHp, currentHp + HpHealPerSecond * Time.deltaTime);
         }
     }
 }

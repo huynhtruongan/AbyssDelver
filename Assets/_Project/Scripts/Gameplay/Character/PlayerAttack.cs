@@ -1,9 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
+using _Project.Scripts.Gameplay.Character;
+using _Project.Scripts.Gameplay.Weapons;
 
 public class PlayerAttack : MonoBehaviour
 {
     private CharacterStats stats;
+    [SerializeField] private WeaponDataSO _weapon;
+    private WeaponInstance _weaponInstance;
+    private float _nextAttackTime;
     [SerializeField] private Transform attackPoint;
     [SerializeField] private Vector2 attackSize = new Vector2(1f, 1f);
     [SerializeField] private LayerMask enemyLayer;
@@ -49,6 +54,20 @@ public class PlayerAttack : MonoBehaviour
             Debug.LogError("Assign the Enemy layer to PlayerAttack's enemy layer mask.", this);
             enabled = false;
         }
+        if (_weapon == null)
+        {
+            Debug.LogError("Assign a WeaponDataSO to PlayerAttack.", this);
+            enabled = false;
+            return;
+        }
+
+        _weaponInstance = WeaponInstance.Create(_weapon, stats.Lucky);
+        Debug.Log(
+            $"Nhận {_weaponInstance.Data.WeaponName}: " +
+            $"Crit Rate +{_weaponInstance.CriticalRateBonus}, " +
+            $"Crit Damage +{_weaponInstance.CriticalDamageBonus}",
+            this
+        );
     }
 
     private void Update()
@@ -79,6 +98,12 @@ public class PlayerAttack : MonoBehaviour
 
     private void Attack()
     {
+        WeaponDataSO weaponData = _weaponInstance.Data;
+        float attacksPerSecond = weaponData.AttackSpeed * stats.AttackSpeed;
+        if (attacksPerSecond <= 0f || Time.time < _nextAttackTime) return;
+        
+        _nextAttackTime = Time.time + 1f / attacksPerSecond;
+        
         Collider2D[] hits = Physics2D.OverlapBoxAll(
             attackPoint.position,
             attackSize,
@@ -91,11 +116,26 @@ public class PlayerAttack : MonoBehaviour
         foreach (Collider2D hit in hits)
         {
             EnemyHealth enemyHealth = hit.GetComponentInParent<EnemyHealth>();
-            if (enemyHealth != null && damagedEnemies.Add(enemyHealth))
+            if (enemyHealth == null || !damagedEnemies.Add(enemyHealth))
             {
-                Debug.Log("Tấn công " + hits.Length + " enemy");
-                enemyHealth.TakeDamage(stats.Attack);
+                continue;
             }
+
+            float damage = stats.Attack + weaponData.AttackBonus;
+            float criticalRate = Mathf.Clamp(stats.CriticalRate+_weaponInstance.CriticalRateBonus, 0f, 100f);
+            bool isCritical = Random.Range(0f, 100f) < criticalRate;
+            if (isCritical)
+            {
+                float criticalDamage = Mathf.Max(0f,stats.CriticalDamage+_weaponInstance.CriticalDamageBonus);
+                damage *= 1 + criticalDamage/100f;
+                
+            }
+            enemyHealth.TakeDamage(damage,weaponData.DamageType);
+            Debug.Log(
+                $"{weaponData.WeaponName}: {damage:0.##} {weaponData.DamageType} damage" +
+                (isCritical ? " (CRITICAL)" : ""),
+                this
+            );
         }
     }
 

@@ -12,14 +12,14 @@ public class CharacterStats : MonoBehaviour
     public float RegenerationDelay => baseStats.RegenerationDelay;
     public float Attack => baseStats.Attack + (_progression.Level - 1) * baseStats.AttackPerLevel;
     public float Armor => baseStats.Armor + (_progression.Level - 1) * baseStats.MaxAmorPerLevel;
-
+    
     public float MagicResistance =>
         baseStats.MagicResistance + (_progression.Level - 1) * baseStats.MaxMagicResistancePerLevel;
 
     public float MoveSpeed => baseStats.MoveSpeed;
     public float DashCooldown => baseStats.DashCooldown;
     public float AttackSpeed => baseStats.AttackSpeed;
-    public float Lucky => baseStats.Lucky;
+    public float Lucky => baseStats.Lucky + (_progression.Level - 1) * baseStats.LuckyPerLevel;
     public float CriticalRate => baseStats.CriticalRate;
     public float CriticalDamage => baseStats.CriticalDamage;
 
