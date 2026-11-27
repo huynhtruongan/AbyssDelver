@@ -13,9 +13,11 @@ MonoBehaviour:
   m_Name: SlimeStats
   m_EditorClassIdentifier: Assembly-CSharp::_Project.Scripts.Gameplay.Enemies.EnemyBaseStatsSO
   maxHp: 70
+  regenerationDelay: 5
+  hpHealPerSecond: 10
   attack: 10
   armor: 0
   magicResistance: 0
   moveSpeed: 2
   attackCooldown: 1
-  experienceReward: 0
+  experienceReward: 25

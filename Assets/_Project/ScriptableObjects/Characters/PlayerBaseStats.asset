@@ -13,9 +13,15 @@ MonoBehaviour:
   m_Name: PlayerBaseStats
   m_EditorClassIdentifier: Assembly-CSharp::_Project.Scripts.Gameplay.Character.CharacterBaseStatsSO
   maxHp: 100
+  maxHpPerLevel: 50
+  hpHealPerSecond: 2
+  regenerationDelay: 5
   attack: 15
+  attackPerLevel: 2
   armor: 0
+  maxAmorPerLevel: 20
   magicResistance: 0
+  maxMagicResistancePerLevel: 20
   moveSpeed: 10
   dashCooldown: 2
   attackSpeed: 1

@@ -6,8 +6,8 @@ namespace _Project.Scripts.Gameplay.Wave
     {
         [SerializeField] private GameObject enemyPrefab;
         [SerializeField] private Transform[] spawnPoints;
-        [SerializeField] private int[] enemiesPerWave = {3, 4, 1};
-        
+        [SerializeField] private int[] enemiesPerWave = { 3, 4, 1 };
+
         private GameObject[] _spawnedEnemies;
         private int _currentWaveIndex;
 
@@ -20,7 +20,6 @@ namespace _Project.Scripts.Gameplay.Wave
             }
 
             SpawnWave();
-
         }
 
         private void Update()
@@ -29,6 +28,7 @@ namespace _Project.Scripts.Gameplay.Wave
             {
                 return;
             }
+
             _currentWaveIndex++;
             if (_currentWaveIndex >= enemiesPerWave.Length)
             {
@@ -63,12 +63,13 @@ namespace _Project.Scripts.Gameplay.Wave
 
             foreach (int enemyCount in enemiesPerWave)
             {
-                if (enemyCount < 0)
+                if (enemyCount <= 0)
                 {
                     Debug.LogError("Số Enemy trong mỗi Wave phải lớn hơn 0.", this);
                     return false;
                 }
             }
+
             return true;
         }
 
@@ -80,9 +81,8 @@ namespace _Project.Scripts.Gameplay.Wave
 
             for (int i = 0; i < enemyCount; i++)
             {
-                Transform spawnPoint = spawnPoints[i%spawnPoints.Length];
-                _spawnedEnemies[i] = Instantiate(enemyPrefab,spawnPoint.position,Quaternion.identity);
-                
+                Transform spawnPoint = spawnPoints[i % spawnPoints.Length];
+                _spawnedEnemies[i] = Instantiate(enemyPrefab, spawnPoint.position, Quaternion.identity);
             }
         }
 
@@ -95,6 +95,7 @@ namespace _Project.Scripts.Gameplay.Wave
                     return false;
                 }
             }
+
             return true;
         }
     }

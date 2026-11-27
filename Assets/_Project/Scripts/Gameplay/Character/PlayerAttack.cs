@@ -9,7 +9,7 @@ public class PlayerAttack : MonoBehaviour
     [SerializeField] private LayerMask enemyLayer;
     [SerializeField] private float attackDistance = 1.46f;
     private Camera _mainCamera;
-    
+
     private void Awake()
     {
         _mainCamera = Camera.main;
@@ -19,7 +19,7 @@ public class PlayerAttack : MonoBehaviour
             enabled = false;
             return;
         }
-        
+
         stats = GetComponent<CharacterStats>();
         if (stats == null)
         {
@@ -29,6 +29,7 @@ public class PlayerAttack : MonoBehaviour
             enabled = false;
             return;
         }
+
         if (attackPoint == null)
         {
             Debug.LogError("Assign an attack point to PlayerAttack.", this);
@@ -48,8 +49,6 @@ public class PlayerAttack : MonoBehaviour
             Debug.LogError("Assign the Enemy layer to PlayerAttack's enemy layer mask.", this);
             enabled = false;
         }
-
-        
     }
 
     private void Update()
@@ -72,10 +71,12 @@ public class PlayerAttack : MonoBehaviour
         {
             return;
         }
+
         float angle = Mathf.Atan2(aimDirection.y, aimDirection.x) * Mathf.Rad2Deg;
-        attackPoint.position = transform.position + (Vector3)(aimDirection.normalized*attackDistance);
+        attackPoint.position = transform.position + (Vector3)(aimDirection.normalized * attackDistance);
         attackPoint.rotation = Quaternion.Euler(0f, 0f, angle);
     }
+
     private void Attack()
     {
         Collider2D[] hits = Physics2D.OverlapBoxAll(
@@ -83,22 +84,21 @@ public class PlayerAttack : MonoBehaviour
             attackSize,
             attackPoint.eulerAngles.z,
             enemyLayer);
-        
+
         if (hits.Length == 0) return;
-        
+
         HashSet<EnemyHealth> damagedEnemies = new HashSet<EnemyHealth>();
         foreach (Collider2D hit in hits)
         {
             EnemyHealth enemyHealth = hit.GetComponentInParent<EnemyHealth>();
-            if ( enemyHealth!= null&& damagedEnemies.Add(enemyHealth))
+            if (enemyHealth != null && damagedEnemies.Add(enemyHealth))
             {
                 Debug.Log("Tấn công " + hits.Length + " enemy");
                 enemyHealth.TakeDamage(stats.Attack);
             }
-            
         }
     }
-   
+
     private void OnDrawGizmosSelected()
     {
         if (attackPoint == null)

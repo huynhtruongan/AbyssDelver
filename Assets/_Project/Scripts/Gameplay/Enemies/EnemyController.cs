@@ -14,19 +14,25 @@ namespace _Project.Scripts.Gameplay.Enemies
         private EnemyHealth _health;
         private Transform _playerTransform;
         private PlayerHealth _playerHealth;
-        
+        [SerializeField] private float detectionRange = 5f;
+        [SerializeField] private float leashRange = 8f;
+
+        private Vector2 _homePosition;
+
 
         private enum EnemyState
         {
+            Idle,
             Chase,
+            Return,
             Windup,
             Attack,
             Recovery
         }
 
         [SerializeField] private float windupDuration = 0.5f;
-        
-        private EnemyState _currentState = EnemyState.Chase;
+
+        private EnemyState _currentState = EnemyState.Idle;
         private float _stateTimer;
 
         private void Awake()
@@ -38,10 +44,13 @@ namespace _Project.Scripts.Gameplay.Enemies
             {
                 Debug.LogError("Missing enemy Stats", this);
                 enabled = false;
+                return;
             }
+
             if (attackRange <= 0f || _stats.AttackCooldown <= 0f || windupDuration <= 0f)
             {
-                Debug.LogError("Attack range and cooldown must be greater than zero, and windup duration cannot be negative.",
+                Debug.LogError(
+                    "Attack range and cooldown must be greater than zero, and windup duration cannot be negative.",
                     this);
                 enabled = false;
             }
@@ -57,18 +66,24 @@ namespace _Project.Scripts.Gameplay.Enemies
 
             switch (_currentState)
             {
-               case EnemyState.Chase:
-                   UpdateChase();
-                   break;
-               case EnemyState.Windup:
-                   UpdateWindup();
-                   break;
-               case EnemyState.Attack:
-                   UpdateAttack();
-                   break;
-               case EnemyState.Recovery:
-                   UpdateRecovery();
-                   break;
+                case EnemyState.Idle:
+                    UpdateIdle();
+                    break;
+                case EnemyState.Chase:
+                    UpdateChase();
+                    break;
+                case EnemyState.Return:
+                    UpdateReturn();
+                    break;
+                case EnemyState.Windup:
+                    UpdateWindup();
+                    break;
+                case EnemyState.Attack:
+                    UpdateAttack();
+                    break;
+                case EnemyState.Recovery:
+                    UpdateRecovery();
+                    break;
             }
         }
 
@@ -85,6 +100,7 @@ namespace _Project.Scripts.Gameplay.Enemies
                 return;
             }
 
+            _homePosition = _rigidbody.position;
             _playerTransform = player.transform;
             _playerHealth = _playerTransform.GetComponent<PlayerHealth>();
             if (_playerHealth == null)
@@ -97,16 +113,61 @@ namespace _Project.Scripts.Gameplay.Enemies
             }
         }
 
+        private void UpdateIdle()
+        {
+            _rigidbody.linearVelocity = Vector2.zero;
+            Vector2 toPlayer = (Vector2)_playerTransform.position - _rigidbody.position;
+            Vector2 playerFromHome = (Vector2)_playerTransform.position - _homePosition;
+
+            bool playerIsClose = toPlayer.sqrMagnitude <= detectionRange * detectionRange;
+            bool playerIsInsideLeash = playerFromHome.sqrMagnitude <= leashRange * leashRange;
+
+            if (playerIsClose && playerIsInsideLeash)
+            {
+                ChangeState(EnemyState.Chase);
+            }
+        }
+
         private void UpdateChase()
         {
             Vector2 toPlayer = (Vector2)(_playerTransform.position - transform.position);
+            Vector2 toHome = (Vector2)(_homePosition - _rigidbody.position);
             if (toPlayer.sqrMagnitude <= attackRange * attackRange)
             {
                 _rigidbody.linearVelocity = Vector2.zero;
                 ChangeState(EnemyState.Windup);
                 return;
             }
+
+            if (toHome.sqrMagnitude >= leashRange * leashRange)
+            {
+                _rigidbody.linearVelocity = Vector2.zero;
+                ChangeState(EnemyState.Return);
+                return;
+            }
+
             _rigidbody.linearVelocity = toPlayer.normalized * _stats.MoveSpeed;
+        }
+
+        private void UpdateReturn()
+        {
+            if (_health == null)
+            {
+                Debug.LogError("Chưa tìm thấy thông tin Heath Enemy", this);
+                enabled = false;
+                return;
+            }
+
+            Vector2 toHome = _homePosition - _rigidbody.position;
+            if (toHome.sqrMagnitude < 0.01f)
+            {
+                _rigidbody.linearVelocity = Vector2.zero;
+
+                ChangeState(EnemyState.Idle);
+                return;
+            }
+
+            _rigidbody.linearVelocity = toHome.normalized * _stats.MoveSpeed;
         }
 
         private void UpdateWindup()
@@ -125,10 +186,10 @@ namespace _Project.Scripts.Gameplay.Enemies
             Vector2 toPlayer = (Vector2)(_playerTransform.position - transform.position);
             if (toPlayer.sqrMagnitude <= attackRange * attackRange)
             {
-                _playerHealth.TakeDamage(_stats.Attack);
+                _playerHealth.TakeDamage(_stats.Attack, _stats.AttackDamageType);
             }
+
             ChangeState(EnemyState.Recovery);
-            
         }
 
         private void UpdateRecovery()
@@ -138,7 +199,7 @@ namespace _Project.Scripts.Gameplay.Enemies
             if (_stateTimer <= 0f)
             {
                 Vector2 toPlayer = (Vector2)(_playerTransform.position - transform.position);
-                if(toPlayer.sqrMagnitude<= attackRange*attackRange)
+                if (toPlayer.sqrMagnitude <= attackRange * attackRange)
                 {
                     ChangeState(EnemyState.Windup);
                 }
@@ -148,6 +209,7 @@ namespace _Project.Scripts.Gameplay.Enemies
                 }
             }
         }
+
         private void ChangeState(EnemyState newState)
         {
             _currentState = newState;
@@ -159,7 +221,6 @@ namespace _Project.Scripts.Gameplay.Enemies
             {
                 _stateTimer = _stats.AttackCooldown;
             }
-            
         }
     }
 }
